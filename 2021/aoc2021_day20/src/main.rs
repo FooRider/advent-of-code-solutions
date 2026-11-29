@@ -1,9 +1,61 @@
-use std::collections::HashSet;
-
 const RECIPE_CHUNK_SIZE: usize = 64;
 type Recipe = [u64; 8];
 type Point = (i32, i32);
-type Image = HashSet<Point>;
+struct Image {
+    pixels: Vec<Vec<bool>>,
+    infinite_pixels_lit: bool
+}
+
+impl Image {
+    fn count_lit_pixels(&self) -> (usize, bool) {
+        (self.pixels.iter().map(|r| r.iter().filter(|&v| *v).count()).sum(), self.infinite_pixels_lit)
+    }
+
+    fn dimensions(&self) -> ((i32, i32), (i32, i32)) {
+        ((0, self.pixels.len() as i32 - 1), (0, self.pixels.len() as i32 - 1))
+    }
+
+    fn is_pixel_lit(&self, &(y, x): &Point) -> bool {
+        if y < 0 || y >= self.pixels.len() as i32 || x < 0 || x >= self.pixels[y as usize].len() as i32 {
+            self.infinite_pixels_lit
+        } else {
+            self.pixels[y as usize][x as usize]
+        }
+    }
+}
+
+impl FromIterator<Point> for Image {
+    fn from_iter<T: IntoIterator<Item=Point>>(iter: T) -> Self {
+        let all_points: Vec<Point> = iter.into_iter().collect();
+        let Some(min_x) = all_points.iter().map(|(_, x)| x).min() else {
+            return Image {
+                pixels: vec![vec![false]],
+                infinite_pixels_lit: false
+            };
+        };
+        let max_x = all_points.iter().map(|(_, x)| x).max().unwrap();
+        let min_y = all_points.iter().map(|(y, _)| y).min().unwrap();
+        let max_y = all_points.iter().map(|(y, _)| y).max().unwrap();
+
+        let mut pixels: Vec<Vec<bool>> = Vec::new();
+        for _ in *min_y..=*max_y {
+            let mut row = Vec::new();
+            for _ in *min_x..=*max_x {
+                row.push(false);
+            }
+            pixels.push(row);
+        }
+
+        for (y, x) in all_points.iter() {
+            pixels[(y - min_y) as usize][(x - min_x) as usize] = true;
+        }
+
+        Image {
+            pixels,
+            infinite_pixels_lit: false
+        }
+    }
+}
 
 fn main() {
     let (recipe, image ) = parse(include_str!("../input.txt"));
@@ -12,7 +64,13 @@ fn main() {
         image = step(&image, &recipe);
     }
 
-    println!("Part 1: {}", image.len()); // 5372 too low
+    println!("Part 1: {}", image.count_lit_pixels().0);
+
+    for _ in 2..50 {
+        image = step(&image, &recipe);
+    }
+
+    println!("Part 2: {}", image.count_lit_pixels().0);
 }
 
 fn parse(input: &str) -> (Recipe, Image) {
@@ -35,49 +93,41 @@ fn parse(input: &str) -> (Recipe, Image) {
 }
 
 fn step(image: &Image, recipe: &Recipe) -> Image {
-    let mut result = Image::new();
-    let mut solved_mask = Image::new();
+    let ((min_y, max_y), (min_x, max_x)) = image.dimensions();
 
-    for (cy, cx) in image {
-        for y in (cy-1)..=(cy+1) {
-            for x in (cx-1)..=(cx+1) {
-                if solved_mask.contains(&(y, x)) { continue; }
+    let pixels: Vec<Vec<bool>> =
+        ((min_y-1)..=(max_y+1)).map(|y|
+            ((min_x-1)..=(max_x+1)).map(|x| {
+                let index = (usize::from(image.is_pixel_lit(&(y - 1, x - 1))) << 8) |
+                    (usize::from(image.is_pixel_lit(&(y - 1, x + 0))) << 7) |
+                    (usize::from(image.is_pixel_lit(&(y - 1, x + 1))) << 6) |
+                    (usize::from(image.is_pixel_lit(&(y + 0, x - 1))) << 5) |
+                    (usize::from(image.is_pixel_lit(&(y + 0, x + 0))) << 4) |
+                    (usize::from(image.is_pixel_lit(&(y + 0, x + 1))) << 3) |
+                    (usize::from(image.is_pixel_lit(&(y + 1, x - 1))) << 2) |
+                    (usize::from(image.is_pixel_lit(&(y + 1, x + 0))) << 1) |
+                    (usize::from(image.is_pixel_lit(&(y + 1, x + 1))) << 0);
 
-                let index =
-                    (usize::from(image.contains(&(y - 1, x - 1))) << 8) |
-                    (usize::from(image.contains(&(y - 1, x + 0))) << 7) |
-                    (usize::from(image.contains(&(y - 1, x + 1))) << 6) |
-                    (usize::from(image.contains(&(y + 0, x - 1))) << 5) |
-                    (usize::from(image.contains(&(y + 0, x + 0))) << 4) |
-                    (usize::from(image.contains(&(y + 0, x + 1))) << 3) |
-                    (usize::from(image.contains(&(y + 1, x - 1))) << 2) |
-                    (usize::from(image.contains(&(y + 1, x + 0))) << 1) |
-                    (usize::from(image.contains(&(y + 1, x + 1))) << 0);
+                (recipe[index / RECIPE_CHUNK_SIZE] & (1u64 << (63 - (index as u64 & 0x3F)))) > 0
+            }).collect()
+        ).collect();
 
-                //println!("Index {}\trecipe[{}] & ({})", index, index / RECIPE_CHUNK_SIZE, 1u64 << (index as u64 & 0x3F));
-                if (recipe[index / RECIPE_CHUNK_SIZE] & (1u64 << (63 - (index as u64 & 0x3F)))) > 0 {
-                    result.insert((y, x));
-                }
-                solved_mask.insert((y, x));
-            }
+    Image {
+        pixels,
+        infinite_pixels_lit: if image.infinite_pixels_lit {
+            (recipe.last().unwrap() & 1) == 1
+        } else {
+            (recipe[0] >> (RECIPE_CHUNK_SIZE - 1)) == 1
         }
     }
-
-    result
 }
 
 fn print_image(img: &Image) {
-    let Some(min_y) = img.iter().map(|p| p.0).min() else {
-        println!("#");
-        return;
-    };
-    let max_y = img.iter().map(|p| p.0).max().unwrap();
-    let min_x = img.iter().map(|p| p.1).min().unwrap();
-    let max_x = img.iter().map(|p| p.1).max().unwrap();
+    let ((min_y, max_y), (min_x, max_x)) = img.dimensions();
 
     for y in min_y..=max_y {
         for x in min_x..=max_x {
-            print!("{}", if img.contains(&(y, x)) { '#' } else { '.' });
+            print!("{}", if img.is_pixel_lit(&(y, x)) { '#' } else { '.' });
         }
         println!();
     }
@@ -108,9 +158,9 @@ mod test {
         //                      ..####..#...#.#.#...##..#.#..###..#####........#..####......#..#
         assert_eq!(recipe[7], 0b0011110010001010100011001010011100111110000000010011110000001001);
 
-        assert!(image.contains(&(0, 0)));
-        assert!(!image.contains(&(0, 1)));
-        assert!(image.contains(&(4, 4)));
+        assert!(image.is_pixel_lit(&(0, 0)));
+        assert!(!image.is_pixel_lit(&(0, 1)));
+        assert!(image.is_pixel_lit(&(4, 4)));
     }
 
     #[test]
@@ -124,6 +174,14 @@ mod test {
         let image = step(&image, &recipe);
         print_image(&image); println!();
 
-        assert_eq!(image.len(), 35);
+        let (finite, _infinite) = image.count_lit_pixels();
+        assert_eq!(finite, 35);
+
+        let mut image = image;
+        for _ in 2..50 {
+            image = step(&image, &recipe);
+        }
+        let (finite, _infinite) = image.count_lit_pixels();
+        assert_eq!(finite, 3351);
     }
 }
