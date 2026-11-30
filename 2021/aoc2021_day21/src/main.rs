@@ -27,6 +27,9 @@ impl Die for DeterministicDie {
 fn main() {
     let p1 = part1(2, 10);
     println!("Part 1: {p1}");
+
+    let p2 = part2(2, 10);
+    println!("Part 2: {p2}");
 }
 
 fn part1(p1_position: u8, p2_position: u8) -> DieNumber {
@@ -59,11 +62,46 @@ fn part1(p1_position: u8, p2_position: u8) -> DieNumber {
     }
 }
 
+fn part2(p1_position: u8, p2_position: u8) -> u64 {
+    let (p1, p2) = simulate_game(p1_position, p2_position, 0, 0);
+    return p1.max(p2);
 
+    fn simulate_game(
+        p1_position: u8,
+        p2_position: u8,
+        p1_score: usize,
+        p2_score: usize)
+    -> (u64, u64) {
+        if p1_score >= 21 { return (1, 0); };
+        if p2_score >= 21 { return (0, 1); };
+
+        let mut p1_wins = 0u64;
+        let mut p2_wins = 0u64;
+
+        const THREE_ROLLS: [(u8, u64); 7] = [
+            (3, 1),
+            (4, 3),
+            (5, 3 + 3),
+            (6, 6 + 1),
+            (7, 3 + 3),
+            (8, 3),
+            (9, 1)
+        ];
+
+        for (roll_value, multiplier) in THREE_ROLLS {
+            let new_position = (p1_position + roll_value - 1) % 10 + 1;
+            let (new_p2_wins, new_p1_wins) = simulate_game(p2_position, new_position, p2_score, p1_score + new_position as usize);
+            p1_wins += new_p1_wins * multiplier;
+            p2_wins += new_p2_wins * multiplier;
+        }
+
+        (p1_wins, p2_wins)
+    }
+}
 
 #[cfg(test)]
 mod test {
-    use crate::{part1, DeterministicDie, Die};
+    use crate::{part1, part2, DeterministicDie, Die};
 
     #[test]
     fn test_deterministic_dice() {
@@ -83,5 +121,12 @@ mod test {
     fn test_part1() {
         let res = part1(4, 8);
         assert_eq!(res, 739785);
+    }
+
+    #[test]
+    fn test_part2() {
+        let res = part2(4, 8);
+        println!("Result: {}", res);
+        assert_eq!(res, 444356092776315);
     }
 }
