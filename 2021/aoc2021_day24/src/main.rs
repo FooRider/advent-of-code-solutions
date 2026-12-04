@@ -132,11 +132,11 @@ fn section4(w: i64, z: i64, idx: usize) -> i64 {
     }
 }
 
-fn s_push(w: i64, z: i64, c2: i64) -> i64 {
-    z * 26 + w + c2
+fn s_push(w: i64, z: i64) -> i64 {
+    z * 26 + w
 }
-fn s_pop_push(w: i64, z: i64, c2: i64) -> i64 {
-    (z / 26) * 26 + w + c2
+fn s_pop_push(w: i64, z: i64) -> i64 {
+    (z / 26) * 26 + w
 }
 
 fn section5(w: i64, z: i64, idx: usize) -> i64 {
@@ -166,20 +166,20 @@ fn section5(w: i64, z: i64, idx: usize) -> i64 {
         }
     } else {
         match idx {
-            1 => s_push(w - 13 + 19, z, 0),
-            2 => s_push(w - 11 + 22, z, 0),
-            3 => s_push(w - 12 + 17, z, 0),
-            4 => s_push(w - 10 + 16, z, 0),
-            5 => s_push(w - 14 + 22, z, 0),
-            6 => s_pop_push(w + 1 + 13, z, 0),
-            7 => s_push(w - 14 + 23, z, 0),
-            8 => s_pop_push(w + 16 - 12, z, 0),
-            9 => s_pop_push(w + 8 - 1, z, 0),
-            10 => s_push(w - 12 + 25, z, 0),
-            11 => s_pop_push(w + 16 - 5, z, 0),
-            12 => s_pop_push(w + 13 - 2, z, 0),
-            13 => s_pop_push(w + 6 + 0, z, 0),
-            14 => s_pop_push(w + 6 - 5, z, 0),
+            1 => s_push(w + 6, z),
+            2 => s_push(w + 11, z),
+            3 => s_push(w + 5, z),
+            4 => s_push(w + 6, z),
+            5 => s_push(w + 8, z),
+            6 => s_pop_push(w + 14, z),
+            7 => s_push(w + 9, z),
+            8 => s_pop_push(w + 4, z),
+            9 => s_pop_push(w + 7, z),
+            10 => s_push(w + 13, z),
+            11 => s_pop_push(w + 11, z),
+            12 => s_pop_push(w + 11, z),
+            13 => s_pop_push(w + 6, z),
+            14 => s_pop_push(w + 1, z),
             _ => panic!()
         }
     }
