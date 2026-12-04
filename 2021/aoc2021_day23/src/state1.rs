@@ -10,6 +10,22 @@ pub struct State1 {
     //       15    16    17    18
 }
 
+impl State1 {
+    fn distance(pos1: u8, pos2: u8) -> usize {
+        if pos1 == pos2 { return 0; }
+        if pos1 < 11 && pos2 < 11 { return ((pos1 as i32) - (pos2 as i32)).abs() as usize; }
+        if pos1 > pos2 { return Self::distance(pos2, pos1); }
+        if pos2 > 14 { return Self::distance(pos1, pos2 - 4) + 1; }
+        match pos2 {
+            11 => { Self::distance(2, pos1) + 1 }
+            12 => { Self::distance(4, pos1) + 1 }
+            13 => { Self::distance(6, pos1) + 1 }
+            14 => { Self::distance(8, pos1) + 1 }
+            _ => panic!("Unexpected position")
+        }
+    }
+}
+
 impl SearchState for State1 {
     const POSITION_COUNT: u8 = 19;
 
@@ -19,6 +35,21 @@ impl SearchState for State1 {
 
     fn set_position(&mut self, pos: u8, a: Option<Amphipod>) {
         self.positions[pos as usize] = a;
+    }
+
+    fn room_could_be_entered(&self, a: &Amphipod) -> bool {
+        let positions = match &a {
+            Amphipod::Amber => [11, 15],
+            Amphipod::Bronze => [12, 16],
+            Amphipod::Copper => [13, 17],
+            Amphipod::Desert => [14, 18]
+        };
+
+        for pos in positions {
+            let b = self.get_position(pos);
+            if b != None && b != Some(*a) { return false; }
+        }
+        true
     }
 
     fn neighbors(pos: u8) -> Vec<u8> {
@@ -46,19 +77,11 @@ impl SearchState for State1 {
         }
     }
 
-    fn distance(pos1: u8, pos2: u8) -> usize
-    {
-        if pos1 == pos2 { return 0; }
-        if pos1 < 11 && pos2 < 11 { return ((pos1 as i32) - (pos2 as i32)).abs() as usize; }
-        if pos1 > pos2 { return Self::distance(pos2, pos1); }
-        if pos2 > 14 { return Self::distance(pos1, pos2 - 4) + 1; }
-        match pos2 {
-            11 => { Self::distance(2, pos1) + 1 }
-            12 => { Self::distance(4, pos1) + 1 }
-            13 => { Self::distance(6, pos1) + 1 }
-            14 => { Self::distance(8, pos1) + 1 }
-            _ => panic!("Unexpected position")
-        }
+    fn min_distance_sum(a1: Vec<u8>, a2: Vec<u8>) -> usize {
+        let [a11, a12] = a1[..] else { panic!("Invalid state"); };
+        let [a21, a22] = a2[..] else { panic!("Invalid state"); };
+
+        (Self::distance(a11, a21) + Self::distance(a12, a22)).min(Self::distance(a11, a22) + Self::distance(a12, a21))
     }
 
     fn parse(input: &str) -> State1 {

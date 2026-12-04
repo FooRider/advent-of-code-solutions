@@ -13,12 +13,60 @@ pub struct State2 {
 }
 
 impl State2 {
-    fn parse_folded(input: &str) -> State2 {
+    pub fn parse_folded(input: &str) -> State2 {
         let mut lines: Vec<&str> = input.lines().collect();
         lines.insert(3, "  #D#C#B#A#");
         lines.insert(4, "  #D#B#A#C#");
 
-        todo!()
+        State2::parse(lines.concat().as_str())
+    }
+
+    fn distance(pos1: u8, pos2: u8) -> usize
+    {
+        if pos1 == pos2 { return 0; }
+        if pos1 < 11 && pos2 < 11 { return ((pos1 as i32) - (pos2 as i32)).abs() as usize; }
+        if pos1 >= 11 && pos2 >= 11 && pos1 % 4 == pos2 % 4 { return (((pos1 as i32) - (pos2 as i32)).abs() / 4) as usize; }
+        if pos1 > pos2 { return Self::distance(pos2, pos1); }
+        if pos2 > 14 { return Self::distance(pos1, pos2 - 4) + 1; }
+        match pos2 {
+            11 => { Self::distance(2, pos1) + 1 }
+            12 => { Self::distance(4, pos1) + 1 }
+            13 => { Self::distance(6, pos1) + 1 }
+            14 => { Self::distance(8, pos1) + 1 }
+            _ => panic!("Unexpected position")
+        }
+    }
+
+    fn permutations4() -> Vec<Vec<usize>> {
+        vec![
+            vec![0, 1, 2, 3],
+            vec![0, 1, 3, 2],
+            vec![0, 2, 1, 3],
+            vec![0, 2, 3, 1],
+            vec![0, 3, 1, 2],
+            vec![0, 3, 2, 1],
+
+            vec![1, 0, 2, 3],
+            vec![1, 0, 3, 2],
+            vec![1, 2, 0, 3],
+            vec![1, 2, 3, 0],
+            vec![1, 3, 0, 2],
+            vec![1, 3, 2, 0],
+
+            vec![2, 0, 1, 3],
+            vec![2, 0, 3, 1],
+            vec![2, 1, 0, 3],
+            vec![2, 1, 3, 0],
+            vec![2, 3, 0, 1],
+            vec![2, 3, 1, 0],
+
+            vec![3, 0, 1, 2],
+            vec![3, 0, 2, 1],
+            vec![3, 1, 0, 2],
+            vec![3, 1, 2, 0],
+            vec![3, 2, 0, 1],
+            vec![3, 2, 1, 0],
+        ]
     }
 }
 
@@ -31,6 +79,21 @@ impl SearchState for State2 {
 
     fn set_position(&mut self, pos: u8, a: Option<Amphipod>) {
         self.positions[pos as usize] = a;
+    }
+
+    fn room_could_be_entered(&self, a: &Amphipod) -> bool {
+        let positions = match &a {
+            Amphipod::Amber => [11, 15, 19, 23],
+            Amphipod::Bronze => [12, 16, 20, 24],
+            Amphipod::Copper => [13, 17, 21, 25],
+            Amphipod::Desert => [14, 18, 22, 26]
+        };
+
+        for pos in positions {
+            let b = self.get_position(pos);
+            if b != None && b != Some(*a) { return false; }
+        }
+        true
     }
 
     fn neighbors(pos: u8) -> Vec<u8> {
@@ -66,20 +129,18 @@ impl SearchState for State2 {
         }
     }
 
-    fn distance(pos1: u8, pos2: u8) -> usize
-    {
-        if pos1 == pos2 { return 0; }
-        if pos1 < 11 && pos2 < 11 { return ((pos1 as i32) - (pos2 as i32)).abs() as usize; }
-        if pos1 >= 11 && pos2 >= 11 && pos1 % 4 == pos2 % 4 { return (((pos1 as i32) - (pos2 as i32)).abs() / 4) as usize; }
-        if pos1 > pos2 { return Self::distance(pos2, pos1); }
-        if pos2 > 14 { return Self::distance(pos1, pos2 - 4) + 1; }
-        match pos2 {
-            11 => { Self::distance(2, pos1) + 1 }
-            12 => { Self::distance(4, pos1) + 1 }
-            13 => { Self::distance(6, pos1) + 1 }
-            14 => { Self::distance(8, pos1) + 1 }
-            _ => panic!("Unexpected position")
+    fn min_distance_sum(a1: Vec<u8>, a2: Vec<u8>) -> usize {
+        let mut min = usize::MAX;
+        for p in Self::permutations4() {
+            let sum =
+                Self::distance(a1[0], a2[p[0]]) +
+                Self::distance(a1[1], a2[p[1]]) +
+                Self::distance(a1[2], a2[p[2]]) +
+                Self::distance(a1[3], a2[p[3]]);
+            if sum < min { min = sum; }
         }
+
+        min
     }
 
     fn parse(input: &str) -> State2 {

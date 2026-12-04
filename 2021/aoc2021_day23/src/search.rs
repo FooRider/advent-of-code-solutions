@@ -3,7 +3,6 @@ use std::collections::{BinaryHeap, HashMap};
 use std::hash::Hash;
 use crate::{Amphipod};
 use crate::Amphipod::{Amber, Bronze, Copper, Desert};
-use crate::state1::State1;
 
 pub trait SearchState: Clone + Eq + Ord + Hash {
     const POSITION_COUNT: u8;
@@ -12,8 +11,10 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
     fn set_position(&mut self, pos: u8, a: Option<Amphipod>);
 
     fn neighbors(pos: u8) -> Vec<u8>;
-    fn distance(pos1: u8, pos2: u8) -> usize;
+    fn min_distance_sum(a1: Vec<u8>, a2: Vec<u8>) -> usize;
+    //fn distance(pos1: u8, pos2: u8) -> usize;
     fn parse(input: &str) -> Self;
+    fn room_could_be_entered(&self, a: &Amphipod) -> bool;
     fn print(&self);
 
     fn positions_of(&self, a: Amphipod) -> Vec<u8> {
@@ -21,19 +22,12 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
     }
 
     fn min_possible_price(&self, other: &Self) -> usize {
-        let a = min_distances(self.positions_of(Amber), other.positions_of(Amber));
-        let b = min_distances(self.positions_of(Bronze), other.positions_of(Bronze));
-        let c = min_distances(self.positions_of(Copper), other.positions_of(Copper));
-        let d = min_distances(self.positions_of(Desert), other.positions_of(Desert));
+        let a = Self::min_distance_sum(self.positions_of(Amber), other.positions_of(Amber));
+        let b = Self::min_distance_sum(self.positions_of(Bronze), other.positions_of(Bronze));
+        let c = Self::min_distance_sum(self.positions_of(Copper), other.positions_of(Copper));
+        let d = Self::min_distance_sum(self.positions_of(Desert), other.positions_of(Desert));
 
         return a * Amber.price() + b * Bronze.price() + c * Copper.price() + d * Desert.price();
-
-        fn min_distances(a1: Vec<u8>, a2: Vec<u8>) -> usize {
-            let [a11, a12] = a1[..] else { panic!("Invalid state"); };
-            let [a21, a22] = a2[..] else { panic!("Invalid state"); };
-
-            (State1::distance(a11, a21) + State1::distance(a12, a22)).min(State1::distance(a11, a22) + State1::distance(a12, a21))
-        }
     }
 
     fn edges(&self) -> Vec<(usize, Self)> {
@@ -48,6 +42,8 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
                         if a == &Bronze && n != 12 { continue; }
                         if a == &Copper && n != 13 { continue; }
                         if a == &Desert && n != 14 { continue; }
+
+                        if !self.room_could_be_entered(a) { continue; }
                     }
 
                     if self.get_position(n as u8) == None {
@@ -64,7 +60,7 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
     }
 }
 
-pub fn breadth_first<S: SearchState>(initial: &S, target: &S) -> Option<usize> {
+pub fn a_star<S: SearchState>(initial: &S, target: &S) -> Option<usize> {
     let mut queue: BinaryHeap<Reverse<(usize, usize, S)>> = BinaryHeap::new();
     let mut visited: HashMap<S, usize> = HashMap::new();
     queue.push(Reverse((0, 0, initial.clone())));
@@ -88,7 +84,7 @@ pub fn breadth_first<S: SearchState>(initial: &S, target: &S) -> Option<usize> {
                 continue;
             }
 
-            let min_possible_price_to_target = price + n.min_possible_price(target);
+            let min_possible_price_to_target = price + p + n.min_possible_price(target);
             queue.push(Reverse((min_possible_price_to_target, price + p, n)));
         }
 
