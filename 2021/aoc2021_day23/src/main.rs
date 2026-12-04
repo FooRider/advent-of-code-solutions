@@ -104,4 +104,15 @@ mod test {
         println!("{:?}", res);
         //assert_eq!(res, Some(3000));
     }
+
+    #[test]
+    fn test_part2_03() {
+        let initial = State2::parse_folded(include_str!("../input-sample.txt"));
+        let target = "........... ABCD ABCD ABCD ABCD";
+        let target = State2::parse(target);
+
+        let res = a_star(&initial, &target);
+        println!("{:?}", res);
+        assert_eq!(res, Some(44169));
+    }
 }
