@@ -52,6 +52,25 @@ impl SearchState for State1 {
         true
     }
 
+    fn is_room_settled_including(&self, pos: &u8) -> bool {
+        let desired_amphipod = match (pos - 11) % 4 {
+            0 => Amphipod::Amber,
+            1 => Amphipod::Bronze,
+            2 => Amphipod::Copper,
+            3 => Amphipod::Desert,
+            _ => panic!()
+        };
+
+        let mut pos = *pos;
+        while pos < 19 {
+            if let Some(a) = self.get_position(pos) {
+                if a != desired_amphipod { return false; }
+            }
+            pos += 4;
+        }
+        return true;
+    }
+
     fn neighbors(pos: u8) -> Vec<u8> {
         match pos {
             0 => vec![1],

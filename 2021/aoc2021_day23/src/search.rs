@@ -15,6 +15,7 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
     //fn distance(pos1: u8, pos2: u8) -> usize;
     fn parse(input: &str) -> Self;
     fn room_could_be_entered(&self, a: &Amphipod) -> bool;
+    fn is_room_settled_including(&self, pos: &u8) -> bool;
     fn print(&self);
 
     fn positions_of(&self, a: Amphipod) -> Vec<u8> {
@@ -33,22 +34,30 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
     fn get_valid_destinations(&self, position: u8) -> Vec<(u8, usize)> {
         if let Some(a) = self.get_position(position)
         {
+            let first_room_pos = match a {
+                Amphipod::Amber => 11u8,
+                Amphipod::Bronze => 12u8,
+                Amphipod::Copper => 13u8,
+                Amphipod::Desert => 14u8
+            };
+
             if position < 11 { // is in hall, can only go to rooms
                 if !self.room_could_be_entered(&a) {
                     return vec![];
                 } else {
-                    let first_room_pos = match a {
-                        Amphipod::Amber => 11u8,
-                        Amphipod::Bronze => 12u8,
-                        Amphipod::Copper => 13u8,
-                        Amphipod::Desert => 14u8
-                    };
                     let accessible = self.get_physically_accessible_positions(position);
-                    return accessible.into_iter()
+                    let deepest_position_in_room = accessible.into_iter()
                         .filter(|(pos, _distance)| *pos >= 11u8 && (pos + 4 - first_room_pos) % 4 == 0)
-                        .collect();
+                        .max_by_key(|(pos, _distance)| *pos);;
+                    if let Some(deepest_position_in_room) = deepest_position_in_room {
+                        return vec![deepest_position_in_room];
+                    } else {
+                        return vec![];
+                    }
                 }
             } else {
+
+
                 let accessible = self.get_physically_accessible_positions(position);
                 return accessible.into_iter()
                     .filter(|(pos, _distance)| *pos < 11u8 && *pos != 2 && *pos != 4 && *pos != 6 && *pos != 8)
@@ -81,6 +90,8 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
 
         for i in 0..Self::POSITION_COUNT {
             if let Some(a) = &self.get_position(i) {
+                if i >= 11 && self.is_room_settled_including(&i) { continue; }
+
                 let unit_price = a.price();
                 let destinations = &self.get_valid_destinations(i);
                 for (dpos, distance) in destinations {
