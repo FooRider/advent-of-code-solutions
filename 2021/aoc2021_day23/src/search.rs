@@ -46,14 +46,11 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
                     return vec![];
                 } else {
                     let accessible = self.get_physically_accessible_positions(position);
-                    let deepest_position_in_room = accessible.into_iter()
+                    return accessible.into_iter()
                         .filter(|(pos, _distance)| *pos >= 11u8 && (pos + 4 - first_room_pos) % 4 == 0)
-                        .max_by_key(|(pos, _distance)| *pos);;
-                    if let Some(deepest_position_in_room) = deepest_position_in_room {
-                        return vec![deepest_position_in_room];
-                    } else {
-                        return vec![];
-                    }
+                        .max_by_key(|(pos, _distance)| *pos)
+                        .into_iter()
+                        .collect();
                 }
             } else {
 
@@ -94,10 +91,10 @@ pub trait SearchState: Clone + Eq + Ord + Hash {
 
                 let unit_price = a.price();
                 let destinations = &self.get_valid_destinations(i);
-                for (dpos, distance) in destinations {
+                for (destination_pos, distance) in destinations {
                     let mut new_state = self.clone();
                     new_state.set_position(i, None);
-                    new_state.set_position(*dpos, Some(a.clone()));
+                    new_state.set_position(*destination_pos, Some(a.clone()));
                     res.push((distance * unit_price, new_state));
                 }
 
