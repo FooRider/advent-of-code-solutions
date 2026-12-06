@@ -97,40 +97,40 @@ fn section(w: i64, z: i64, idx: usize) -> i64 {
 //     section_universal3(w + c3 - c2, z, c1, c2)
 // }
 
-fn section4_a(w: i64, z: i64, c2: i64) -> i64 {
-    if (z % 26) == w {
-        z
-    } else {
-        z * 26 + w + c2
-    }
-}
-fn section4_b(w: i64, z: i64, c2: i64) -> i64 {
-    if (z % 26) == w {
-        z / 26
-    } else {
-        (z / 26) * 26 + w + c2
-    }
-}
-
-fn section4(w: i64, z: i64, idx: usize) -> i64 {
-    match idx {
-        1 => section4_a(w - 13,  z,   19),
-        2 => section4_a(w - 11,  z,   22),
-        3 => section4_a(w - 12,  z,   17),
-        4 => section4_a(w - 10,  z,   16),
-        5 => section4_a(w - 14,  z,   22),
-        6 => section4_b(w + 1,   z,  13),
-        7 => section4_a(w - 14,  z,   23),
-        8 => section4_b(w + 16,  z,  -12),
-        9 => section4_b(w + 8,   z,  -1),
-        10 => section4_a(w - 12, z,   25),
-        11 => section4_b(w + 16, z,  -5),
-        12 => section4_b(w + 13, z,  -2),
-        13 => section4_b(w + 6,  z,  0),
-        14 => section4_b(w + 6,  z,  -5),
-        _ => panic!()
-    }
-}
+// fn section4_a(w: i64, z: i64, c2: i64) -> i64 {
+//     if (z % 26) == w {
+//         z
+//     } else {
+//         z * 26 + w + c2
+//     }
+// }
+// fn section4_b(w: i64, z: i64, c2: i64) -> i64 {
+//     if (z % 26) == w {
+//         z / 26
+//     } else {
+//         (z / 26) * 26 + w + c2
+//     }
+// }
+//
+// fn section4(w: i64, z: i64, idx: usize) -> i64 {
+//     match idx {
+//         1 => section4_a(w - 13,  z,   19),
+//         2 => section4_a(w - 11,  z,   22),
+//         3 => section4_a(w - 12,  z,   17),
+//         4 => section4_a(w - 10,  z,   16),
+//         5 => section4_a(w - 14,  z,   22),
+//         6 => section4_b(w + 1,   z,  13),
+//         7 => section4_a(w - 14,  z,   23),
+//         8 => section4_b(w + 16,  z,  -12),
+//         9 => section4_b(w + 8,   z,  -1),
+//         10 => section4_a(w - 12, z,   25),
+//         11 => section4_b(w + 16, z,  -5),
+//         12 => section4_b(w + 13, z,  -2),
+//         13 => section4_b(w + 6,  z,  0),
+//         14 => section4_b(w + 6,  z,  -5),
+//         _ => panic!()
+//     }
+// }
 
 fn s_push(w: i64, z: i64) -> i64 {
     z * 26 + w
@@ -145,8 +145,9 @@ fn section5(w: i64, z: i64, idx: usize) -> i64 {
         8 => 16, 9 => 8, 10 => -12, 11 => 16, 12 => 13, 13 => 6, 14 => 6,
         _ => panic!()
     };
+    let w = w + x;
 
-    if z % 26 == w + x {
+    if z % 26 == w {
         match idx {
             1 => z,
             2 => z,
@@ -166,28 +167,92 @@ fn section5(w: i64, z: i64, idx: usize) -> i64 {
         }
     } else {
         match idx {
-            1 => s_push(w + 6, z),
-            2 => s_push(w + 11, z),
-            3 => s_push(w + 5, z),
-            4 => s_push(w + 6, z),
-            5 => s_push(w + 8, z),
-            6 => s_pop_push(w + 14, z),
-            7 => s_push(w + 9, z),
-            8 => s_pop_push(w + 4, z),
-            9 => s_pop_push(w + 7, z),
-            10 => s_push(w + 13, z),
-            11 => s_pop_push(w + 11, z),
-            12 => s_pop_push(w + 11, z),
-            13 => s_pop_push(w + 6, z),
-            14 => s_pop_push(w + 1, z),
+            1 => s_push(w + 19, z),
+            2 => s_push(w + 22, z),
+            3 => s_push(w + 17, z),
+            4 => s_push(w + 16, z),
+            5 => s_push(w + 22, z),
+            6 => s_pop_push(w + 13, z),
+            7 => s_push(w + 23, z),
+            8 => s_pop_push(w + -12, z),
+            9 => s_pop_push(w + -1, z),
+            10 => s_push(w + 25, z),
+            11 => s_pop_push(w + -5, z),
+            12 => s_pop_push(w + -2, z),
+            13 => s_pop_push(w + 0, z),
+            14 => s_pop_push(w + -5, z),
             _ => panic!()
         }
     }
 }
 
+fn program(input: Vec<i64>) -> i64 {
+    //input[0] - 13
+    //input[1] - 11
+    //input[2] - 12
+    //input[3] - 10
+    //input[4] - 14
+    //input[5] + 1
+    //input[6] - 14
+    //input[7] + 16
+    //input[8] + 8
+    //input[9] - 12
+    //input[10] + 16
+    //input[11] + 13
+    //input[12] + 6
+    //input[13] + 6
+
+    let mut z = 0;
+    let w = input[0] - 13;
+    if z % 26 != w
+
+
+    if z % 26 == w {
+        match idx {
+            1 => z,
+            2 => z,
+            3 => z,
+            4 => z,
+            5 => z,
+            6 => z / 26, // pop
+            7 => z,
+            8 => z / 26, // pop
+            9 => z / 26,
+            10 => z,
+            11 => z / 26, // pop
+            12 => z / 26, // pop
+            13 => z / 26, // pop
+            14 => z / 26, // pop
+            _ => panic!()
+        }
+    } else {
+        match idx {
+            1 => s_push(w + 19, z),
+            2 => s_push(w + 22, z),
+            3 => s_push(w + 17, z),
+            4 => s_push(w + 16, z),
+            5 => s_push(w + 22, z),
+            6 => s_pop_push(w + 13, z),
+            7 => s_push(w + 23, z),
+            8 => s_pop_push(w + -12, z),
+            9 => s_pop_push(w + -1, z),
+            10 => s_push(w + 25, z),
+            11 => s_pop_push(w + -5, z),
+            12 => s_pop_push(w + -2, z),
+            13 => s_pop_push(w + 0, z),
+            14 => s_pop_push(w + -5, z),
+            _ => panic!()
+        }
+    }
+
+    todo!()
+}
+
 #[cfg(test)]
 mod test {
     use crate::*;
+    use rand::rngs::StdRng;
+    use rand::{RngExt, SeedableRng};
 
     #[test]
     fn test_s1() {
@@ -209,6 +274,28 @@ mod test {
                     assert_eq!(section5(w, z, i), section(w, z, i));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn test5() {
+        for seed in 0..10000 {
+            let mut rng = StdRng::seed_from_u64(seed);
+
+            let mut input1: Vec<i64> = Vec::new();
+            for i in 0..14 { input1.push(rng.random_range(1..=9) as i64); }
+
+            let mut z1 = 0;
+            for (i, &w) in input1.iter().enumerate() {
+                z1 = section(w, z1, i + 1);
+            }
+
+            let mut z2 = 0;
+            for (i, &w) in input1.iter().enumerate() {
+                z2 = section5(w, z2, i + 1);
+            }
+
+            assert_eq!(z1, z2);
         }
     }
 }
