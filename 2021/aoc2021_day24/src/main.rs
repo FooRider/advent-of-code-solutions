@@ -186,80 +186,111 @@ fn section5(w: i64, z: i64, idx: usize) -> i64 {
     }
 }
 
-fn program(input: &[i64]) -> i64 {
+fn program(i: &[i64]) -> i64 {
 
     let mut z = 0;
-    let w = input[0] - 13;
-    if z % 26 != w { z = s_push(w + 19, z); }
+    z = s_push(i[0] + 6, z);
+    z = s_push(i[1] + 11, z);
+    z = s_push(i[2] + 5, z);
+    z = s_push(i[3] + 6, z);
+    z = s_push(i[4] + 8, z);
 
-    let w = input[1] - 11;
-    if z % 26 != w { z = s_push(w + 22, z); }
+    // Stack looks like:
+    // i[0]+6 i[1]+11 i[2]+5 i[3]+6 i[4]+8
 
-    let w = input[2] - 12;
-    if z % 26 != w { z = s_push(w + 17, z); }
-
-    let w = input[3] - 10;
-    if z % 26 != w { z = s_push(w + 16, z); }
-
-    let w = input[4] - 14;
-    if z % 26 != w { z = s_push(w + 22, z); }
-
-    let w = input[5] + 1;
-    if z % 26 != w {
-        z = s_pop_push(w + 13, z);
+    // => I want to (i[4] + 8) % 26 == i[5] + 1
+    // i[4] + 8 = i[5] + 1
+    // i[4] + 7 = i[5]
+    // =>                                           i[4] = 2 and i[5] = 9
+    if z % 26 != i[5] + 1 {
+        z = s_pop_push(i[5] + 14, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[6] - 14;
-    if z % 26 != w { z = s_push(w + 23, z); }
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5 i[3]+6
 
-    let w = input[7] + 16;
-    if z % 26 != w {
-        z = s_pop_push(w - 12, z);
+    z = s_push(i[6] + 9, z);
+
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5 i[3]+6 i[6]+9
+
+    // I want ( i[6]+9 ) % 26 == i[7] + 16
+    // => i[6] + 9 == i[7] + 16
+    // => i[6] == i[7] + 7
+    //                                             i[6] = 9 and i[7] = 2
+    if z % 26 != i[7] + 16 {
+        z = s_pop_push(i[7] + 4, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[8] + 8;
-    if z % 26 != w {
-        z = s_pop_push(w - 1, z);
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5 i[3]+6
+
+    // I want ( i[3]+6 ) % 26 == i[8] + 8
+    // => i[3] + 6 == i[8] + 8
+    // => i[3] == i[8] + 2
+    //                                              i[3] = 9 and i[8] = 7
+    if z % 26 != i[8] + 8 {
+        z = s_pop_push(i[8] + 7, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[9] - 12;
-    if z % 26 != w { z = s_push(w + 25, z); }
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5
 
-    let w = input[10] + 16;
-    if z % 26 != w {
-        z = s_pop_push(w - 5, z);
+    z = s_push(i[9] + 13, z);
+
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5 i[9]+13
+
+    // I want (i[9]+13) %  26 = i[10]+16
+    // => i[9] = i[10] + 3
+    //                                              i[9] = 9 and i[10] = 6
+    if z % 26 != i[10] + 16 {
+        z = s_pop_push(i[10] + 11, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[11] + 13;
-    if z % 26 != w {
-        z = s_pop_push(w - 2, z);
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11 i[2]+5
+
+    // (i[2]+5) % 26 = i[11] + 13
+    // i[2] = i[11] + 8                             i[2] = 9 and i[11] = 1
+    if z % 26 != i[11] + 13 {
+        z = s_pop_push(i[11] + 11, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[12] + 6;
-    if z % 26 != w {
-        z = s_pop_push(w, z);
+    // In ideal case, stack should look like:
+    // i[0]+6 i[1]+11
+
+    // (i[1]+11)%26 = i[12] + 6
+    // i[1] + 5 = i[12]                             i[1] = 4 and i[12] = 9
+    if z % 26 != i[12] + 6 {
+        z = s_pop_push(i[12] + 6, z);
     } else {
         z = z / 26; // pop
     }
 
-    let w = input[13] + 6;
-    if z % 26 != w {
-        z = s_pop_push(w - 5, z);
+    // In ideal case, stack should look like:
+    // i[0]+6
+
+    // (i[0]+6)%26 = i[13]+6
+    // i[0] = i[13]
+    //                                             i[0] = 9 and i[13] = 9
+    if z % 26 != i[13] + 6 {
+        z = s_pop_push(i[13] + 1, z);
     } else {
         z = z / 26; // pop
     }
 
-    //print!("{}", z);
+    // In ideal case, stack should be empty
 
     z
 }
@@ -299,7 +330,7 @@ mod test {
             let mut rng = StdRng::seed_from_u64(seed);
 
             let mut input1: Vec<i64> = Vec::new();
-            for i in 0..14 { input1.push(rng.random_range(1..=9) as i64); }
+            for _i in 0..14 { input1.push(rng.random_range(1..=9) as i64); }
 
             let mut z1 = 0;
             for (i, &w) in input1.iter().enumerate() {
@@ -317,5 +348,12 @@ mod test {
 
             assert_eq!(z1, z3);
         }
+    }
+
+    #[test]
+    fn test6() {
+        // 94992992796199 - too low
+        let input = vec![9, 4, 9, 9, 2, 9, 9, 2, 7, 9, 6, 1, 9, 9];
+        assert_eq!(0, program(&input));
     }
 }
