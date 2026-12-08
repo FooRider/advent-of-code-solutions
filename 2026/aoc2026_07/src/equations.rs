@@ -1,5 +1,5 @@
+use std::collections::HashSet;
 use num_rational::Rational64;
-use num_traits::{Zero, One};
 
 pub type Equation = (Vec<(usize, Rational64)>, (Rational64, Rational64));
 
@@ -24,11 +24,16 @@ pub fn solve(equations: &[Equation]) -> Vec<(usize, (Rational64, Rational64))> {
 
     gaussian_elimination(&mut matrix);
 
+    //print(&matrix);
+
     let mut res: Vec<(usize, (Rational64, Rational64))> = Vec::new();
     for i in 0..=max_idx {
-        if let Some(row) = matrix.iter().filter(|row| row[i] == r(1)).next() {
-            for j in 0..=max_idx { if i != j { assert_eq!(row[j], Rational64::ZERO); } }
-            res.push((i, (row[max_idx + 1], row[max_idx + 2])));
+        for row in matrix.iter().filter(|row| row[i] == r(1)) {
+            let mut fully_determined = true;
+            for j in 0..=max_idx { if i != j { if row[j] != Rational64::ZERO { fully_determined = false; } } }
+            if fully_determined {
+                res.push((i, (row[max_idx + 1], row[max_idx + 2])));
+            }
         }
     }
 
@@ -45,10 +50,13 @@ fn print(matrix: &Vec<Vec<Rational64>>) {
 }
 
 fn gaussian_elimination(matrix: &mut Vec<Vec<Rational64>>) {
+    let mut used_row_idxs: HashSet<usize> = HashSet::new();
     for column in 0..(matrix.iter().next().unwrap().len() - 2) {
         if let Some(r_idx0) = matrix.iter().enumerate()
-            .filter_map(|(row_idx, row)| if row[column] != Rational64::ZERO { Some(row_idx) } else { None })
+            .filter_map(|(row_idx, row)| if row[column] != Rational64::ZERO && !used_row_idxs.contains(&row_idx) { Some(row_idx) } else { None })
             .next() {
+
+            used_row_idxs.insert(r_idx0);
 
             let r0 = &mut matrix[r_idx0];
             let p = r0[column];
