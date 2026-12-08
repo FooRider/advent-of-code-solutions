@@ -186,66 +186,82 @@ fn section5(w: i64, z: i64, idx: usize) -> i64 {
     }
 }
 
-fn program(input: Vec<i64>) -> i64 {
-    //input[0] - 13
-    //input[1] - 11
-    //input[2] - 12
-    //input[3] - 10
-    //input[4] - 14
-    //input[5] + 1
-    //input[6] - 14
-    //input[7] + 16
-    //input[8] + 8
-    //input[9] - 12
-    //input[10] + 16
-    //input[11] + 13
-    //input[12] + 6
-    //input[13] + 6
+fn program(input: &[i64]) -> i64 {
 
     let mut z = 0;
     let w = input[0] - 13;
-    if z % 26 != w
+    if z % 26 != w { z = s_push(w + 19, z); }
 
+    let w = input[1] - 11;
+    if z % 26 != w { z = s_push(w + 22, z); }
 
-    if z % 26 == w {
-        match idx {
-            1 => z,
-            2 => z,
-            3 => z,
-            4 => z,
-            5 => z,
-            6 => z / 26, // pop
-            7 => z,
-            8 => z / 26, // pop
-            9 => z / 26,
-            10 => z,
-            11 => z / 26, // pop
-            12 => z / 26, // pop
-            13 => z / 26, // pop
-            14 => z / 26, // pop
-            _ => panic!()
-        }
+    let w = input[2] - 12;
+    if z % 26 != w { z = s_push(w + 17, z); }
+
+    let w = input[3] - 10;
+    if z % 26 != w { z = s_push(w + 16, z); }
+
+    let w = input[4] - 14;
+    if z % 26 != w { z = s_push(w + 22, z); }
+
+    let w = input[5] + 1;
+    if z % 26 != w {
+        z = s_pop_push(w + 13, z);
     } else {
-        match idx {
-            1 => s_push(w + 19, z),
-            2 => s_push(w + 22, z),
-            3 => s_push(w + 17, z),
-            4 => s_push(w + 16, z),
-            5 => s_push(w + 22, z),
-            6 => s_pop_push(w + 13, z),
-            7 => s_push(w + 23, z),
-            8 => s_pop_push(w + -12, z),
-            9 => s_pop_push(w + -1, z),
-            10 => s_push(w + 25, z),
-            11 => s_pop_push(w + -5, z),
-            12 => s_pop_push(w + -2, z),
-            13 => s_pop_push(w + 0, z),
-            14 => s_pop_push(w + -5, z),
-            _ => panic!()
-        }
+        z = z / 26; // pop
     }
 
-    todo!()
+    let w = input[6] - 14;
+    if z % 26 != w { z = s_push(w + 23, z); }
+
+    let w = input[7] + 16;
+    if z % 26 != w {
+        z = s_pop_push(w - 12, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    let w = input[8] + 8;
+    if z % 26 != w {
+        z = s_pop_push(w - 1, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    let w = input[9] - 12;
+    if z % 26 != w { z = s_push(w + 25, z); }
+
+    let w = input[10] + 16;
+    if z % 26 != w {
+        z = s_pop_push(w - 5, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    let w = input[11] + 13;
+    if z % 26 != w {
+        z = s_pop_push(w - 2, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    let w = input[12] + 6;
+    if z % 26 != w {
+        z = s_pop_push(w, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    let w = input[13] + 6;
+    if z % 26 != w {
+        z = s_pop_push(w - 5, z);
+    } else {
+        z = z / 26; // pop
+    }
+
+    //print!("{}", z);
+
+    z
 }
 
 #[cfg(test)]
@@ -296,6 +312,10 @@ mod test {
             }
 
             assert_eq!(z1, z2);
+
+            let z3 = program(&input1);
+
+            assert_eq!(z1, z3);
         }
     }
 }
