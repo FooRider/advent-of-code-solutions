@@ -202,6 +202,7 @@ fn program(i: &[i64]) -> i64 {
     // i[4] + 8 = i[5] + 1
     // i[4] + 7 = i[5]
     // =>                                           i[4] = 2 and i[5] = 9
+    // smallest => i[4] = 1 and i[5] = 8
     if z % 26 != i[5] + 1 {
         z = s_pop_push(i[5] + 14, z);
     } else {
@@ -220,6 +221,7 @@ fn program(i: &[i64]) -> i64 {
     // => i[6] + 9 == i[7] + 16
     // => i[6] == i[7] + 7
     //                                             i[6] = 9 and i[7] = 2
+    // smallest => i[6] = 8 and i[7] = 1
     if z % 26 != i[7] + 16 {
         z = s_pop_push(i[7] + 4, z);
     } else {
@@ -233,6 +235,7 @@ fn program(i: &[i64]) -> i64 {
     // => i[3] + 6 == i[8] + 8
     // => i[3] == i[8] + 2
     //                                              i[3] = 9 and i[8] = 7
+    // smallest => i[3] = 3 and i[8] = 1
     if z % 26 != i[8] + 8 {
         z = s_pop_push(i[8] + 7, z);
     } else {
@@ -250,6 +253,7 @@ fn program(i: &[i64]) -> i64 {
     // I want (i[9]+13) %  26 = i[10]+16
     // => i[9] = i[10] + 3
     //                                              i[9] = 9 and i[10] = 6
+    // smallest => i[9] = 4 and i[10] = 1
     if z % 26 != i[10] + 16 {
         z = s_pop_push(i[10] + 11, z);
     } else {
@@ -261,6 +265,7 @@ fn program(i: &[i64]) -> i64 {
 
     // (i[2]+5) % 26 = i[11] + 13
     // i[2] = i[11] + 8                             i[2] = 9 and i[11] = 1
+    // smallest => i[2] = 9 and i[11] = 1
     if z % 26 != i[11] + 13 {
         z = s_pop_push(i[11] + 11, z);
     } else {
@@ -272,6 +277,7 @@ fn program(i: &[i64]) -> i64 {
 
     // (i[1]+11)%26 = i[12] + 6
     // i[1] + 5 = i[12]                             i[1] = 4 and i[12] = 9
+    // smallest => i[1] = 1 and i[12] = 6
     if z % 26 != i[12] + 6 {
         z = s_pop_push(i[12] + 6, z);
     } else {
@@ -284,6 +290,7 @@ fn program(i: &[i64]) -> i64 {
     // (i[0]+6)%26 = i[13]+6
     // i[0] = i[13]
     //                                             i[0] = 9 and i[13] = 9
+    // smallest => i[0] = 1 and i[13] = 1
     if z % 26 != i[13] + 6 {
         z = s_pop_push(i[13] + 1, z);
     } else {
@@ -352,8 +359,12 @@ mod test {
 
     #[test]
     fn test6() {
-        // 94992992796199 - too low
+        // 94992992796199
         let input = vec![9, 4, 9, 9, 2, 9, 9, 2, 7, 9, 6, 1, 9, 9];
+        assert_eq!(0, program(&input));
+
+        // 11931881141161
+        let input = vec![1,1,9,3,1,8,8,1,1,4,1,1,6,1];
         assert_eq!(0, program(&input));
     }
 }
